@@ -1,0 +1,40 @@
+---
+- name: Deploy Flask Mini Trivia Game
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Update APT cache
+      apt:
+        update_cache: yes
+
+    - name: Install Python3 and pip3
+      apt:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - python3
+        - python3-pip
+
+    - name: Install Flask
+      pip:
+        name: flask
+        executable: pip3
+
+    - name: Create app directory
+      file:
+        path: "{{ ansible_env.HOME }}/mini_trivia_game"
+        state: directory
+
+    - name: Copy project files to server
+      copy:
+        src: .
+        dest: "{{ ansible_env.HOME }}/mini_trivia_game/"
+        mode: preserve
+
+    - name: Run Flask app in background
+      shell: |
+        nohup python3 {{ ansible_env.HOME }}/mini_trivia_game/app.py > /dev/null 2>&1 &
+      args:
+        executable: /bin/bash
+
